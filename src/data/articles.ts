@@ -3,6 +3,8 @@ export interface Article {
   title: string;
   subtitle: string;
   date: string;
+  /** ISO month, for structured data. */
+  published: string;
   readTime: string;
   tags: string[];
   excerpt: string;
@@ -29,9 +31,10 @@ export const articlesData: Article[] = [
     slug: "documentforge-client-side-wasm-pdf-engine",
     title: "The World Didn’t Need Another PDF Tool. Here’s Why I Built One Anyway.",
     subtitle:
-      "A deep dive into DocumentForge: The zero-knowledge, 100% browser-native WebAssembly document engine that runs offline, costs $0 in cloud bandwidth, and doesn't break on Indic scripts.",
-    date: "Nov 2026",
-    readTime: "5 min read",
+      "How DocumentForge edits PDFs inside the browser, keeps working offline, and gets Indic scripts right.",
+    date: "November 2026",
+    published: "2026-11",
+    readTime: "5 minute read",
     tags: [
       "WebAssembly",
       "Cybersecurity",
@@ -44,10 +47,10 @@ export const articlesData: Article[] = [
       "Building a document tool in 2026 sounds crazy until you examine what top SEO utilities actually do: uploading confidential tax returns to cloud S3 buckets, paywalling page deletes, and breaking into '????' on Devanagari and Bengali. Here's how WebAssembly and native browser layout engines solved all three.",
     canonicalUrl: "https://documentforge.in/",
     highlights: [
-      { label: "Data Ingested to Cloud", value: "0 KB (Air-Gapped)" },
-      { label: "Execution Environment", value: "Client WebAssembly" },
-      { label: "Script Shaping", value: "Native DOM + ₹ Support" },
-      { label: "Cloud Bandwidth Cost", value: "$0.00 / Month" },
+      { label: "Uploaded to a server", value: "Nothing" },
+      { label: "Runs in", value: "Your browser" },
+      { label: "Indic scripts and ₹", value: "Supported" },
+      { label: "Price", value: "Free" },
     ],
     content: {
       intro:
@@ -65,20 +68,20 @@ export const articlesData: Article[] = [
           ],
           callout: {
             type: "alert",
-            text: "With modern browser APIs, WebAssembly compilation targets, and client-side web workers, there is literally zero technical reason for your private documents to ever touch an external cloud server.",
+            text: "With modern browser APIs, WebAssembly compilation targets, and client-side processing, there is no technical reason for your private documents to ever touch an external cloud server.",
           },
         },
         {
-          heading: "2. The Privacy Reality-Check: Air-Gapped Local-First Architecture",
+          heading: "2. The Privacy Reality-Check: Local-First Architecture",
           body: [
             "I built DocumentForge (https://documentforge.in) as an uncompromising experiment in 100% offline-capable, client-side document processing.",
-            "Instead of maintaining containerized Python or Java microservices running PyPDF2, pdf-lib, or iText on AWS EC2, DocumentForge compiles the robust, battle-tested C++ QPDF engine directly into WebAssembly (WASM).",
+            "Instead of maintaining containerized Python or Java microservices running PyPDF2, pdf-lib, or iText on AWS EC2, DocumentForge runs QPDF, a mature C++ PDF engine, compiled to WebAssembly (WASM).",
             "When you drag a 50 MB PDF into DocumentForge, the file is read into your browser tab's memory as a typed ArrayBuffer via the HTML5 File API. Decryption, linearization, object stream rewriting, compression, and page manipulation occur strictly within the client's local WebAssembly memory sandbox.",
-            "The web application itself is hosted on Cloudflare Pages static edge network. Because the edge serves only pre-compiled JS, CSS, and WASM binaries, our backend bandwidth and server compute costs are literally $0.00.",
+            "The web application itself is hosted on Cloudflare Pages static edge network. Because it only serves static JS, CSS, and WASM files, there is no document-processing server to pay for, or to breach.",
           ],
           callout: {
             type: "insight",
-            text: "You can load DocumentForge, turn off your Wi-Fi or pull the ethernet cable entirely, and continue merging, splitting, and encrypting documents indefinitely. It is truly air-gapped by design.",
+            text: "You can load DocumentForge, turn off your Wi-Fi, and keep merging, splitting, and encrypting documents.",
           },
         },
         {
@@ -88,14 +91,13 @@ export const articlesData: Article[] = [
             "If you attempt to convert an Office or Word document containing Devanagari (Hindi, Marathi), Bengali, or even the standard Indian Rupee symbol (₹) using conventional open-source PDF engines like ReportLab, pdf-lib, or basic headless converters, the output is almost guaranteed to be ruined.",
             "You either get literal '?????' replacement glyphs or broken, detached conjuncts where half-letters and vowel matras detach from their base consonants. This occurs because traditional PDF generators lack complex-script text shaping engines (such as HarfBuzz, ICU, or Blink layout pipelines).",
             "The conventional industry solution is throwing heavy Python backends with bulky Pango/Cairo binaries at the problem—ballooning server RAM, CPU spikes, and cloud hosting bills. For DocumentForge, that was unacceptable.",
-            "Instead, we innovated by offloading text layout and complex glyph shaping directly to the browser's native DOM rendering engine via high-resolution offscreen canvas pipelines coupled with WASM vector serialization. The browser's native HarfBuzz and font rasterizer already knows how to render Devanagari, Bengali, and currency symbols flawlessly. By orchestrating that client-side layout pipeline, documents render with typographic precision—at 60 FPS, with zero server memory footprint.",
+            "Instead, we innovated by offloading text layout and complex glyph shaping directly to the browser's native DOM rendering engine via high-resolution offscreen canvas pipelines coupled with WASM vector serialization. The browser's native HarfBuzz and font rasterizer already knows how to render Devanagari, Bengali, and currency symbols flawlessly. By using that layout engine, documents come out with the conjuncts and matras intact.",
           ],
           codeSnippet: `// DocumentForge Client-Side Architecture Pipeline
 1. [User Document] ──> HTML5 FileReader (Local Uint8Array Buffer)
-2. [WASM Sandbox]  ──> QPDF C++ compiled to WebAssembly (AES-256 / Linearize)
+2. [WASM Sandbox]  ──> QPDF C++ compiled to WebAssembly (AES-256)
 3. [Text Shaping]  ──> Browser Native Layout Engine (HarfBuzz / DOM Pipeline)
-4. [Output Vector] ──> 100% Local Blob Download (0 KB Cloud Ingestion)
-Cost: $0.00 Server Bandwidth | Privacy: Complete Air-Gap | Latency: 0.00s Cloud`,
+4. [Output File]   ──> Local Blob Download (nothing uploaded)`,
         },
         {
           heading: "4. Why Hasn’t Local-First Become the Industry Standard?",
@@ -119,3 +121,5 @@ Cost: $0.00 Server Bandwidth | Privacy: Complete Air-Gap | Latency: 0.00s Cloud`
   },
 ];
 
+
+export const getArticle = (slug: string) => articlesData.find((article) => article.slug === slug);

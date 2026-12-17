@@ -1,47 +1,14 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { articlesData } from "@/data/articles";
+import { projectsData } from "@/data/projects";
+import { absoluteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_SITE_URL.startsWith("http"))
-    ? process.env.NEXT_PUBLIC_SITE_URL
-    : "https://animeshbasak14.netlify.app";
-  const currentDate = new Date();
-
-  return [
-    {
-      url: siteUrl,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${siteUrl}#about`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl}#projects`,
-      lastModified: currentDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${siteUrl}#skills`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}#timeline`,
-      lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}#contact`,
-      lastModified: currentDate,
-      changeFrequency: "yearly",
-      priority: 0.8,
-    },
+  const paths = [
+    "/",
+    ...projectsData.map(({ slug }) => `/projects/${slug}`),
+    ...articlesData.map(({ slug }) => `/writing/${slug}`),
+    "/privacy",
   ];
+  return paths.map((path) => ({ url: absoluteUrl(path) }));
 }

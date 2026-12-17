@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { Resend } from "resend";
+import { contactSchema } from "@/lib/contact";
 
 // Initialize Resend client safely if API key is present
 const resendApiKey = process.env.RESEND_API_KEY;
@@ -9,26 +10,8 @@ const resend = resendApiKey ? new Resend(resendApiKey) : null;
 // Target recipient email
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "basakanimesh49@gmail.com";
 
-// Contact form input validation schema
-const contactSchema = z.object({
-  name: z
-    .string()
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must be less than 100 characters")
-    .trim(),
-  email: z
-    .string()
-    .email("Please provide a valid email address")
-    .max(150, "Email must be less than 150 characters")
-    .trim(),
-  message: z
-    .string()
-    .min(10, "Message must be at least 10 characters")
-    .max(3000, "Message must be less than 3000 characters")
-    .trim(),
-  // Honeypot anti-spam field: Bots will fill this, humans will not see it
-  website_hp: z.string().optional(),
-});
+// The honeypot is checked here only: people never see the field, bots fill it in.
+const requestSchema = contactSchema.extend({ website_hp: z.string().optional() });
 
 // Simple in-memory token bucket / sliding window rate limiter
 // Keyed by client IP. Limits to 5 requests per 10 minutes.
@@ -38,6 +21,9 @@ const MAX_REQUESTS_PER_WINDOW = 5;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
+  rateLimitMap.forEach((entry, key) => {
+    if (now > entry.expiresAt) rateLimitMap.delete(key);
+  });
   const record = rateLimitMap.get(ip);
 
   if (!record || now > record.expiresAt) {
@@ -65,7 +51,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "Rate limit exceeded. Please wait a few minutes before sending another message.",
+          error: "You've sent several messages in a short time. Wait ten minutes, then send this one.",
         },
         { status: 429 }
       );
@@ -75,12 +61,12 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     if (!body) {
       return NextResponse.json(
-        { success: false, error: "Invalid JSON payload" },
+        { success: false, error: "The message didn't arrive in a readable form. Reload the page and send it again." },
         { status: 400 }
       );
     }
 
-    const validationResult = contactSchema.safeParse(body);
+    const validationResult = requestSchema.safeParse(body);
     if (!validationResult.success) {
       const firstError = validationResult.error.errors[0]?.message || "Validation failed";
       return NextResponse.json(
@@ -93,7 +79,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Honeypot check: If the hidden input is filled, silently discard spam
     if (website_hp && website_hp.length > 0) {
-      console.warn(`[Spam Blocked] Honeypot triggered from IP ${ip}`);
+      console.warn("Contact form: honeypot triggered");
       // Pretend success so bot doesn't retry with altered payload
       return NextResponse.json({ success: true, message: "Message dispatched" });
     }
@@ -104,7 +90,7 @@ export async function POST(req: NextRequest) {
         from: "Portfolio Contact <onboarding@resend.dev>",
         to: [TO_EMAIL],
         replyTo: email,
-        subject: `New Portfolio Message from ${name}`,
+        subject: `Portfolio message from ${name.replace(/[\r\n]+/g, " ")}`,
         html: `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background-color: #000000; color: #FFFFFF; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);">
             <h2 style="color: #FFFFFF; margin-top: 0;">New Inquiry from Animesh Basak Portfolio</h2>
@@ -123,51 +109,32 @@ export async function POST(req: NextRequest) {
       if (error) {
         console.error("[Resend API Error]:", error);
         return NextResponse.json(
-          { success: false, error: "Failed to dispatch email. Please try again or email directly." },
+          { success: false, error: "The message didn't go through. Try again in a minute, or reach me on LinkedIn." },
           { status: 500 }
         );
       }
+    } else if (process.env.NODE_ENV === "production") {
+      // Never claim success for a message nobody will receive.
+      console.error("Contact form: RESEND_API_KEY is not set, so messages cannot be delivered.");
+      return NextResponse.json(
+        { success: false, error: "The contact form is down right now. Please reach me on LinkedIn instead." },
+        { status: 503 }
+      );
     } else {
-      // If RESEND_API_KEY is not yet set in environment, log message for local development
-      console.log(`[Development Mode - No RESEND_API_KEY configured]`);
-      console.log(`Simulated email to: ${TO_EMAIL}`);
-      console.log(`From: ${name} <${email}>`);
-      console.log(`Message:\n${message}`);
-
-      /**
-       * NODEMAILER / SMTP FALLBACK DOCUMENTATION:
-       * In environments where Resend is unavailable, you can use nodemailer:
-       * 
-       * import nodemailer from "nodemailer";
-       * const transporter = nodemailer.createTransport({
-       *   host: process.env.SMTP_HOST,
-       *   port: Number(process.env.SMTP_PORT || 587),
-       *   auth: {
-       *     user: process.env.SMTP_USER,
-       *     pass: process.env.SMTP_PASS,
-       *   },
-       * });
-       * await transporter.sendMail({
-       *   from: `"${name}" <${process.env.SMTP_USER}>`,
-       *   to: TO_EMAIL,
-       *   replyTo: email,
-       *   subject: `Portfolio Message from ${name}`,
-       *   text: message,
-       * });
-       */
+      console.info("Contact form: RESEND_API_KEY is not set, so this message was not emailed.");
     }
 
     return NextResponse.json(
       {
         success: true,
-        message: "Your message has been received! I'll get back to you promptly.",
+        message: "Message sent",
       },
       { status: 200 }
     );
   } catch (err) {
     console.error("[Contact API Internal Error]:", err);
     return NextResponse.json(
-      { success: false, error: "An unexpected server error occurred." },
+      { success: false, error: "The message didn't go through. Try again in a minute, or reach me on LinkedIn." },
       { status: 500 }
     );
   }

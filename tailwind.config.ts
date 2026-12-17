@@ -1,79 +1,29 @@
 import type { Config } from "tailwindcss";
 
+// Colours resolve to CSS variables so a section can switch between "road" (black)
+// and "paper" (white) without any component knowing which one it sits on.
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  darkMode: "class",
+  content: ["./src/components/**/*.{ts,tsx}", "./src/app/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Classy, Stylish, Formal Black & White palette:
-        editorial: {
-          bg: "#000000",          // Deep obsidian black
-          card: "#0D0D0D",        // Elevated obsidian card
-          surface: "#141414",     // Deep glass surface
-          text: "#FFFFFF",        // Pure brilliant white
-          secondary: "#E4E4E7",   // High-contrast platinum silver
-          muted: "#A1A1AA",       // Muted secondary
-          border: "rgba(255, 255, 255, 0.12)", // Razor-sharp hairline divider
-          borderBright: "rgba(255, 255, 255, 0.28)", // Prominent white border
-          accent: "#FFFFFF",      // Pure white accent
-          subtle: "#71717A",      // Subtle text
-        },
-        background: {
-          DEFAULT: "#000000",     // Pure obsidian background
-          secondary: "#0D0D0D",   // Elevated card background
-          tertiary: "#141414",    // Higher elevated surface
-        },
-        glass: {
-          border: "rgba(255, 255, 255, 0.12)",
-          "border-bright": "rgba(255, 255, 255, 0.28)",
-          surface: "rgba(255, 255, 255, 0.04)",
-          "surface-hover": "rgba(255, 255, 255, 0.08)",
-          highlight: "rgba(255, 255, 255, 0.12)",
-        },
+        canvas: "var(--canvas)",
+        raised: "var(--raised)",
+        ink: "var(--ink)",
+        soft: "var(--soft)",
+        mute: "var(--mute)",
+        line: "var(--line)",
+        lane: "var(--lane)",
       },
-      backdropBlur: {
-        xs: "2px",
-        glass: "24px",
-        "glass-heavy": "40px",
+      fontFamily: { sans: ["var(--font-overpass)", "system-ui", "sans-serif"] },
+      fontSize: {
+        display: ["clamp(3rem, 6.4vw, 5.5rem)", { lineHeight: "0.98", letterSpacing: "-0.035em" }],
+        title: ["clamp(2rem, 3.6vw, 3.125rem)", { lineHeight: "1.06", letterSpacing: "-0.025em" }],
+        heading: ["clamp(1.375rem, 2vw, 1.75rem)", { lineHeight: "1.2", letterSpacing: "-0.015em" }],
+        lead: ["clamp(1.125rem, 1.5vw, 1.3125rem)", { lineHeight: "1.5" }],
       },
-      boxShadow: {
-        glass: "0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 4px 12px -2px rgba(255, 255, 255, 0.02)",
-        "glass-lg": "0 20px 45px -10px rgba(0, 0, 0, 0.85), 0 8px 16px -4px rgba(255, 255, 255, 0.04)",
-        "glow-accent": "0 0 25px -5px rgba(201, 201, 201, 0.18)",
-      },
-      keyframes: {
-        "blob-float": {
-          "0%, 100%": {
-            transform: "translate(0px, 0px) scale(1)",
-          },
-          "33%": {
-            transform: "translate(25px, -45px) scale(1.08)",
-          },
-          "66%": {
-            transform: "translate(-20px, 25px) scale(0.96)",
-          },
-        },
-        "blob-pulse": {
-          "0%, 100%": {
-            opacity: "0.35",
-            transform: "scale(1)",
-          },
-          "50%": {
-            opacity: "0.65",
-            transform: "scale(1.12)",
-          },
-        },
-      },
-      animation: {
-        "blob-float-1": "blob-float 20s ease-in-out infinite",
-        "blob-float-2": "blob-float 26s ease-in-out infinite reverse",
-        "blob-pulse": "blob-pulse 12s ease-in-out infinite",
-      },
+      maxWidth: { page: "76rem", measure: "42rem" },
+      transitionTimingFunction: { out: "cubic-bezier(0.23, 1, 0.32, 1)" },
     },
   },
   plugins: [],

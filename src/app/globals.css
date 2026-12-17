@@ -2,119 +2,172 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+@layer base {
+  :root,
+  .road {
+    --canvas: #000000;
+    --raised: #15171a;
+    --ink: #ffffff;
+    --soft: #d0d4d9;
+    --mute: #a2a8b0;
+    --line: rgb(255 255 255 / 0.16);
+    --lane: #f5b62e;
+    --focus: #f5b62e;
+    --negative: #e5484d;
+    color-scheme: dark;
+  }
+
+  .paper {
+    --canvas: #ffffff;
+    --raised: #f2f3f5;
+    --ink: #0a0b0d;
+    --soft: #33373d;
+    --mute: #5b616a;
+    --line: rgb(10 11 13 / 0.14);
+    --focus: #0a0b0d;
+    --negative: #c62a2f;
+    color-scheme: light;
+  }
+
+  html {
+    background: var(--canvas);
+    overflow-x: clip;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .road,
+  .paper {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--lane);
+    color: #0a0b0d;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
-/* Base Body and Smooth Scrolling setup */
-html {
-  scroll-behavior: initial;
-  background-color: #000000;
-  color: #FFFFFF;
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-/* Subtle background noise texture */
-.bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
-}
-
-/* Liquid Glass Core Utilities with High-Contrast Formal Palette */
 @layer components {
-  /* Minimalist frosted glassmorphism */
-  .liquid-glass {
-    position: relative;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 
-      0 16px 36px -4px rgba(0, 0, 0, 0.8),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
+  .shell {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  .liquid-glass-card {
-    position: relative;
-    background: #0B0B0B;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 
-      0 16px 40px -8px rgba(0, 0, 0, 0.85),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.06);
-    transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg px-5 font-semibold leading-none;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    cursor: progress;
+    opacity: 0.65;
+  }
+  .btn-solid {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn-line {
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  @media (hover: hover) {
+    .btn-solid:hover {
+      background: var(--soft);
+    }
+    .btn-line:hover {
+      border-color: var(--ink);
+    }
   }
 
-  .liquid-glass-card:hover {
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 
-      0 24px 50px -10px rgba(0, 0, 0, 0.95),
-      0 0 30px rgba(255, 255, 255, 0.05),
-      inset 0 1px 2px 0 rgba(255, 255, 255, 0.12);
+  /* Inline text link. The hit area grows to 44px without moving the text. */
+  .link {
+    @apply relative font-semibold underline decoration-1 underline-offset-4;
+    text-decoration-color: var(--mute);
+    transition: text-decoration-color 150ms ease;
   }
-
-  /* Specular Highlight line along top edge with brilliant white sheen */
-  .specular-top::before {
-    content: '';
+  .link::after {
+    content: "";
     position: absolute;
+    inset: 50% -6px auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .field {
+    @apply block w-full rounded-lg px-4 py-3;
+    min-height: 3rem;
+    background: var(--raised);
+    border: 1px solid var(--mute);
+    color: var(--ink);
+    font-size: 1.0625rem;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--negative);
+  }
+
+  /* The lane line that runs down Experience, with the car that drives it as you scroll. */
+  .lane-line {
+    background: repeating-linear-gradient(to bottom, var(--lane) 0 28px, transparent 28px 52px);
+  }
+  .lane-car {
     top: 0;
-    left: 10%;
-    right: 10%;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.4) 50%,
-      transparent 100%
-    );
-    pointer-events: none;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .lane {
+        view-timeline: --lane block;
+      }
+      .lane-track {
+        animation: drive linear both;
+        animation-timeline: --lane;
+        animation-range: entry 60% exit 35%;
+      }
+    }
+  }
+  @keyframes drive {
+    to {
+      transform: translateY(calc(100% - 56px));
+    }
   }
 }
 
-/* Custom scrollbar styling in high-contrast tones */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #000000;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 9999px;
-  border: 2px solid #000000;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #FFFFFF;
-}
-
-/* Reduced Motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -122,6 +175,15 @@ html.lenis body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
+}
+
+/* The 3D road runs out of frame; fade it instead of ending it on a hard edge. */
+.scene-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 10%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 10%, #000 84%, transparent);
+  mask-composite: intersect;
 }

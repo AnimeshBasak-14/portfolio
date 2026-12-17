@@ -12,11 +12,11 @@ export interface TimelineEvent {
 
 export const timelineData: TimelineEvent[] = [
   {
-    year: "July 2026 — Present",
+    year: "July 2026 to Present",
     role: "Direct Ph.D. in Computer Science and Engineering",
     organization: "Indian Institute of Technology Roorkee (IIT Roorkee)",
     location: "Roorkee, Uttarakhand",
-    description: "Pursuing doctoral research under the supervision of Dr. Neetesh Kumar in the Department of Computer Science and Engineering. Specializing in Artificial Intelligence, Deep Reinforcement Learning, and Autonomous Vehicles.",
+    description: "Doctoral research on safe reinforcement learning for autonomous vehicles, supervised by Dr. Neetesh Kumar.",
     technologies: [
       "Reinforcement Learning",
       "CARLA Simulator",
@@ -29,11 +29,11 @@ export const timelineData: TimelineEvent[] = [
     current: true,
   },
   {
-    year: "June 2025 — Jan 2026",
-    role: "Graduate Engineer Trainee – QA Team",
-    organization: "L&T Construction — PT&D IC",
+    year: "June 2025 to Jan 2026",
+    role: "Graduate Engineer Trainee, QA team",
+    organization: "L&T Construction, PT&D IC",
     location: "Indore, Madhya Pradesh",
-    description: "Executed deployment of products and digital energy solutions in the Power Transmission & Distribution unit. Streamlined deployment processes, implementing CI/CD pipelines, automation tools, and QA frameworks to ensure seamless project rollouts.",
+    description: "Deployed digital energy products for the Power Transmission & Distribution unit. Built the CI/CD pipelines, test automation and QA process behind each rollout.",
     technologies: [
       "QA Frameworks",
       "CI/CD Pipelines",
@@ -44,11 +44,11 @@ export const timelineData: TimelineEvent[] = [
     type: "work",
   },
   {
-    year: "Dec 2024 — Mar 2025",
+    year: "Dec 2024 to Mar 2025",
     role: "Machine Learning Engineer Intern",
     organization: "Datafoundry",
     location: "Bengaluru, Karnataka",
-    description: "Engineered and optimized AI solutions, including LLM deployment pipelines, performance tuning, and Explainable AI (XAI) to improve model transparency. Automated data workflows in Python, cutting manual effort by 30% and reducing inference latency by 18%.",
+    description: "Built LLM deployment pipelines and explainability tooling. Automated data workflows in Python, cutting manual effort by 30% and inference latency by 18%.",
     technologies: [
       "LLM Deployment",
       "Explainable AI (XAI)",
@@ -59,11 +59,11 @@ export const timelineData: TimelineEvent[] = [
     type: "work",
   },
   {
-    year: "Jan 2024 — June 2024",
+    year: "Jan 2024 to June 2024",
     role: "Google Research RL Intern",
     organization: "Indian Institute of Technology Roorkee (IIT Roorkee)",
     location: "Roorkee, Uttarakhand",
-    description: "Designed and trained deep reinforcement learning models enabling autonomous lane-changing in CARLA, achieving an 85%+ success rate over 5,000+ simulations and 20% faster execution. Upgraded the RL framework from DDPG to TD3, improving training stability by 25%, boosting cumulative rewards by 10%, and cutting training time by 15%.",
+    description: "Trained reinforcement learning models to change lanes in CARLA, reaching an 85%+ success rate over 5,000+ simulations with 20% faster manoeuvres. Moved the policy from DDPG to TD3, which made training more stable and cut training time by 15%.",
     technologies: [
       "CARLA Simulator",
       "Twin Delayed DDPG (TD3)",
@@ -75,11 +75,11 @@ export const timelineData: TimelineEvent[] = [
     type: "research",
   },
   {
-    year: "Jan 2024 — Feb 2024",
+    year: "Jan 2024 to Feb 2024",
     role: "Machine Learning Intern",
     organization: "Indian Oil Corporation Limited (IOCL)",
     location: "Digboi, Assam",
-    description: "Developed a real-time sign language recognition system using LSTM neural networks, achieving 99% accuracy for live gesture classification via webcam in production. Integrated MediaPipe for hand keypoint extraction, increasing processing speed by 25% compared to TensorFlow methods.",
+    description: "Built a real-time sign language recogniser with LSTM networks that reached 99% accuracy on live webcam gestures. MediaPipe hand tracking made it 25% faster than the TensorFlow version.",
     technologies: [
       "MediaPipe",
       "LSTM",
@@ -91,11 +91,11 @@ export const timelineData: TimelineEvent[] = [
     type: "work",
   },
   {
-    year: "Dec 2023 — Jan 2024",
+    year: "Dec 2023 to Jan 2024",
     role: "Research Intern",
     organization: "Indian Institute of Technology Guwahati (IIT Guwahati)",
     location: "Guwahati, Assam",
-    description: "Executed structured analysis protocols for the Conformance Constraint Discovery project, enhancing detection of data non-conformance by 40%. Synthesized low-variance projections to develop robust conformance constraints, achieving a 30% reduction in false positives for unsafe tuple identification.",
+    description: "Worked on conformance constraint discovery: finding data that breaks the patterns a system was built on. Low-variance projections improved detection by 40% and cut false positives by 30%.",
     technologies: [
       "Data Conformance",
       "Statistical Analysis",
@@ -106,11 +106,11 @@ export const timelineData: TimelineEvent[] = [
     type: "research",
   },
   {
-    year: "Oct 2021 — May 2025",
+    year: "Oct 2021 to May 2025",
     role: "Bachelor of Technology in Computer Science & Engineering",
     organization: "National Institute of Technology Arunachal Pradesh (NITAP)",
     location: "Itanagar, Arunachal Pradesh",
-    description: "Graduated with a CGPA of 8.19 / 10. Completed rigorous foundational coursework in Algorithms, Operating Systems, Database Management, and Artificial Intelligence.",
+    description: "Graduated with a CGPA of 8.19 / 10.",
     technologies: [
       "C / C++",
       "Java",
@@ -121,11 +121,11 @@ export const timelineData: TimelineEvent[] = [
     type: "education",
   },
   {
-    year: "Aug 2018 — May 2020",
-    role: "Senior Secondary Education (Class 12 - Science)",
+    year: "Aug 2018 to May 2020",
+    role: "Senior Secondary Education (Class 12, Science)",
     organization: "Kendriya Vidyalaya No. 2 Itanagar",
     location: "Itanagar, Arunachal Pradesh",
-    description: "Graduated with 91.8% in CBSE Board Examination. Ranked 1st in school (School Rank 1) and placed within the National Top 10% percentile.",
+    description: "91.8% in the CBSE board examination, ranked first in school.",
     technologies: ["Physics", "Chemistry", "Mathematics", "Computer Science"],
     type: "education",
   },

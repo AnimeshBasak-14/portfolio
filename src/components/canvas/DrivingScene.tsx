@@ -1,18 +1,14 @@
 "use client";
 
-import React, { useRef, useMemo, useState, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import {
-  ChevronDown,
-  Layers,
-  Eye,
-  Radio,
-  Zap,
-  Check,
-  RefreshCw,
-} from "lucide-react";
+import { RoadSketch } from "@/components/site/RoadSketch";
+
+// Slow enough to follow the manoeuvre and to keep the sweep from strobing.
+const LAPS_PER_SECOND = 0.13;
+const LIDAR_RADIANS_PER_SECOND = 4;
 
 /**
  * High-Fidelity 3D Autonomous Vehicle & Multi-Modal Perception Simulator
@@ -26,59 +22,20 @@ import {
 export type SensorMode = "lidar" | "radar" | "fusion";
 export type DriveMode = "drive" | "inspect";
 
-/**
- * Robust Error boundary for WebGL / Canvas failures.
- * Prevents client-side exceptions from bubbling up and crashing the entire page.
- */
-class WebGLBoundary extends React.Component<
-  { children: React.ReactNode; fallback?: React.ReactNode },
-  { hasError: boolean; error: Error | null }
-> {
-  constructor(props: any) {
-    super(props);
-    this.state = { hasError: false, error: null };
+/** Keeps a WebGL failure inside the hero: the visitor sees the drawn road instead. */
+class WebGLBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, info: any) {
-    console.error("[WebGL Perception Simulator Error]:", error, info);
+  componentDidCatch(error: Error) {
+    console.error("Driving scene failed to render", error);
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        this.props.fallback || (
-          <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#0B0B0B] p-6 text-center select-none">
-            <div className="h-12 w-12 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-3 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-              <Zap className="h-6 w-6" />
-            </div>
-            <h4 className="text-base font-bold text-white mb-1">
-              Autonomous Vehicle Telemetry & Perception
-            </h4>
-            <p className="text-xs text-neutral-400 max-w-sm mb-2 leading-relaxed font-mono">
-              CARLA 60 FPS • Continuous TD3 Agent • 360° LiDAR & Radar Telemetry Active
-            </p>
-            {this.state.error && (
-              <p className="text-[10px] text-rose-400/90 font-mono mb-3 max-w-xs break-words px-2">
-                {this.state.error.message || String(this.state.error)}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => this.setState({ hasError: false, error: null })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-mono text-white hover:bg-white/20 transition-colors"
-            >
-              <RefreshCw className="h-3 w-3" />
-              <span>Reset 3D Canvas</span>
-            </button>
-          </div>
-        )
-      );
-    }
-    return this.props.children;
+    return this.state.failed ? <RoadSketch /> : this.props.children;
   }
 }
 
@@ -205,10 +162,10 @@ function AutonomousVehicle({
 
     // 1. 10-15 Hz LiDAR turret rotation
     if (lidarRotor.current) {
-      lidarRotor.current.rotation.y += delta * 14.0;
+      lidarRotor.current.rotation.y += delta * LIDAR_RADIANS_PER_SECOND;
     }
     if (lidarScanBeam.current) {
-      lidarScanBeam.current.rotation.y += delta * 14.0;
+      lidarScanBeam.current.rotation.y += delta * LIDAR_RADIANS_PER_SECOND;
     }
 
     // 2. Radar cone horizontal azimuth sweep (±25 degrees)
@@ -236,12 +193,12 @@ function AutonomousVehicle({
 
     // 4. Wheels rotation & steering animation directly on meshes
     if (driveMode === "drive") {
-      const loop = (t * 0.32) % 1;
+      const loop = (t * LAPS_PER_SECOND) % 1;
       const steer = Math.sin(loop * Math.PI * 2) * 0.28;
       if (frontLeftWheelGroup.current) frontLeftWheelGroup.current.rotation.y = steer;
       if (frontRightWheelGroup.current) frontRightWheelGroup.current.rotation.y = steer;
 
-      wheelRotationAngle.current += delta * 9.0;
+      wheelRotationAngle.current += delta * 5.0;
       const rot = wheelRotationAngle.current;
       if (flWheel.current) flWheel.current.rotation.x = rot;
       if (frWheel.current) frWheel.current.rotation.x = rot;
@@ -925,7 +882,7 @@ function AutonomousVehicleScene({
     // Vehicle Dynamic Motion along S-Curve Trajectory (direct transform mutation)
     if (egoVehicleGroup.current) {
       if (driveMode === "drive") {
-        const loop = (t * 0.32) % 1;
+        const loop = (t * LAPS_PER_SECOND) % 1;
         const totalPts = trajectoryPoints.length - 1;
         const idx = Math.floor(loop * totalPts);
         const nextIdx = Math.min(idx + 1, totalPts);
@@ -1041,164 +998,79 @@ function AutonomousVehicleScene({
   );
 }
 
-/**
- * Main Hero Glass Canvas Component
- * Fully elevated brightness, green ego outline, red stationary obstacle outlines,
- * sensor dropdown (LiDAR vs. Radar vs. Fusion) with frosted dark glass background
- * and outside-click auto-dismissal.
- */
-export const HeroGlassObject: React.FC = () => {
-  const [driveMode, setDriveMode] = useState<DriveMode>("drive");
-  const [sensorMode, setSensorMode] = useState<SensorMode>("lidar");
-  const [isInteractive, setIsInteractive] = useState<boolean>(false);
-  const [sensorDropdownOpen, setSensorDropdownOpen] = useState<boolean>(false);
+const sensorOptions: { mode: SensorMode; label: string; note: string }[] = [
+  { mode: "lidar", label: "Lidar", note: "Laser sweep that maps everything around the car" },
+  { mode: "radar", label: "Radar", note: "Forward beam that tracks distance and speed" },
+  { mode: "fusion", label: "Both", note: "Lidar and radar combined into one picture" },
+];
 
-  const controlsRef = useRef<any>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close sensor dropdown when clicking outside or pressing Escape
+const usePrefersReducedMotion = () => {
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    if (!sensorDropdownOpen) return;
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setSensorDropdownOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSensorDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("touchstart", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("touchstart", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [sensorDropdownOpen]);
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
+};
 
-  const sensorDescriptions: Record<SensorMode, { label: string; icon: any; desc: string }> = {
-    lidar: {
-      label: "360° LiDAR Point Cloud",
-      icon: Eye,
-      desc: "128-channel 360° laser sweep, range rings & 3D obstacle point cloud",
-    },
-    radar: {
-      label: "77 GHz FMCW Radar",
-      icon: Radio,
-      desc: "Long-range forward scanning cone, Doppler relative velocity & TTC lock",
-    },
-    fusion: {
-      label: "Multi-Sensor Fusion (Both)",
-      icon: Layers,
-      desc: "Simultaneous LiDAR 3D point cloud & Radar target tracking pipeline",
-    },
-  };
+/** The lane-change scene. Rendering stops while it is off screen. */
+export const DrivingScene: React.FC = () => {
+  const [sensorMode, setSensorMode] = useState<SensorMode>("lidar");
+  const [exploring, setExploring] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const frame = useRef<HTMLDivElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!exploring) return;
+    const stop = (event: KeyboardEvent) => event.key === "Escape" && setExploring(false);
+    document.addEventListener("keydown", stop);
+    return () => document.removeEventListener("keydown", stop);
+  }, [exploring]);
+
+  const driveMode: DriveMode = reducedMotion ? "inspect" : "drive";
+  const active = sensorOptions.find((option) => option.mode === sensorMode)!;
 
   return (
-    <div
-      className="relative h-full w-full flex flex-col items-center justify-center select-none"
-      style={{ touchAction: isInteractive ? "none" : "pan-y" }}
-    >
-      {/* HUD Telemetry Banner in Top Right */}
-      <div className="absolute top-2 right-2 z-20 hidden sm:flex items-center gap-2 rounded-xl border border-white/15 bg-black/90 px-3 py-1.5 font-mono text-[11px] backdrop-blur-md shadow-lg text-neutral-200">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-        </span>
-        <span className="text-white font-bold">
-          {sensorMode === "lidar"
-            ? "LiDAR: 360° Active (128 Channels)"
-            : sensorMode === "radar"
-            ? "Radar: 77GHz FMCW (±25° Azimuth)"
-            : "Sensor Fusion: EKF (LiDAR + Radar)"}
-        </span>
-        <span className="text-neutral-400">| CARLA 60 FPS</span>
-      </div>
-
-      {/* Top Left: Legend for Outlines */}
-      <div className="absolute top-2 left-2 z-20 flex items-center gap-2 rounded-xl border border-white/15 bg-black/90 px-3 py-1.5 font-mono text-[10px] backdrop-blur-md shadow-lg">
-        <div className="flex items-center gap-1.5 text-emerald-400 font-bold">
-          <span className="h-2 w-2 rounded-full border border-emerald-400 bg-emerald-500/40" />
-          <span>Ego Vehicle (Green)</span>
-        </div>
-        <span className="text-neutral-500">•</span>
-        <div className="flex items-center gap-1.5 text-rose-400 font-bold">
-          <span className="h-2 w-2 rounded-full border border-rose-400 bg-rose-500/40" />
-          <span>Obstacle (Red)</span>
-        </div>
-      </div>
-
-      {/* 3D WebGL Canvas with WebGLBoundary protection */}
+    <div className="flex h-full flex-col">
       <div
-        className="h-full w-full cursor-grab active:cursor-grabbing"
-        data-lenis-prevent={isInteractive ? true : undefined}
-        onWheel={(e) => {
-          if (isInteractive) {
-            e.stopPropagation();
-          }
-        }}
-        onClick={() => setIsInteractive(true)}
+        ref={frame}
+        role="img"
+        aria-label="3D illustration: a self-driving car, outlined in green, scans the road and steers around two stopped cars outlined in red."
+        className={`scene-fade min-h-0 flex-1 ${exploring ? "cursor-grab active:cursor-grabbing" : ""}`}
+        style={{ touchAction: exploring ? "none" : "pan-y" }}
       >
         <WebGLBoundary>
           <Canvas
-            camera={{ position: [0, 3.8, 6.8], fov: 40 }}
-            gl={{
-              alpha: true,
-              antialias: true,
-              powerPreference: "default",
-            }}
+            camera={{ position: [0, 4.1, 7], fov: 40 }}
+            gl={{ alpha: true, antialias: true }}
             dpr={[1, 1.5]}
+            frameloop={!onScreen ? "never" : reducedMotion && !exploring ? "demand" : "always"}
           >
-            {/* HIGH-VISIBILITY STUDIO LIGHTING SUITE */}
-            <ambientLight intensity={1.8} color="#FFFFFF" />
-
-            <directionalLight
-              position={[0, 15, 2]}
-              intensity={3.2}
-              color="#FFFFFF"
-              castShadow
-            />
-
-            <directionalLight
-              position={[6, 9, 7]}
-              intensity={2.8}
-              color="#FFFFFF"
-            />
-
-            <directionalLight
-              position={[-6, 7, -6]}
-              intensity={2.0}
-              color="#CBD5E1"
-            />
-
-            <pointLight position={[-4, 3, 2]} intensity={3.5} color="#00E5FF" distance={14} />
-            <pointLight position={[4, 2, -3]} intensity={2.5} color="#F43F5E" distance={12} />
-            <pointLight position={[0, 5, 1]} intensity={2.5} color="#FFFFFF" distance={12} />
-
-            {/* Gentle Floating Motion */}
-            <Float
-              speed={driveMode === "inspect" ? 0 : 1.0}
-              rotationIntensity={0.12}
-              floatIntensity={0.25}
-              floatingRange={[-0.04, 0.04]}
-            >
-              <AutonomousVehicleScene driveMode={driveMode} sensorMode={sensorMode} />
-            </Float>
-
-            {/* OrbitControls with Zoom and Pan Settings */}
+            <ambientLight intensity={1.8} />
+            <directionalLight position={[0, 15, 2]} intensity={3} />
+            <directionalLight position={[6, 9, 7]} intensity={2.4} />
+            <directionalLight position={[-6, 7, -6]} intensity={1.8} color="#CBD5E1" />
+            <AutonomousVehicleScene driveMode={driveMode} sensorMode={sensorMode} />
             <OrbitControls
-              ref={controlsRef}
-              enabled={isInteractive}
-              enableZoom={isInteractive}
-              enableRotate={isInteractive}
-              minDistance={1.8}
-              maxDistance={14.0}
+              enabled={exploring}
               enablePan={false}
+              enableZoom={exploring}
+              minDistance={1.8}
+              maxDistance={14}
+              enableDamping
               dampingFactor={0.08}
-              enableDamping={true}
               maxPolarAngle={Math.PI / 2.02}
               minPolarAngle={Math.PI / 8}
             />
@@ -1206,134 +1078,39 @@ export const HeroGlassObject: React.FC = () => {
         </WebGLBoundary>
       </div>
 
-      {/* INTERACTIVE CONTROLS BAR (BOTTOM) */}
-      <div className="absolute bottom-2 z-30 flex flex-col items-center gap-2 max-w-full px-2">
-        <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/90 p-1.5 backdrop-blur-xl shadow-2xl">
-          {/* Navigation / Scenario Mode: CARLA Lane Change vs. Stationary Inspection */}
-          <div className="flex items-center gap-1 rounded-xl bg-white/[0.06] p-1 border border-white/10">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDriveMode("drive");
-              }}
-              className={`rounded-lg px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                driveMode === "drive"
-                  ? "bg-white text-black font-extrabold shadow-sm"
-                  : "text-neutral-300 hover:text-white"
-              }`}
-            >
-              <Zap className="h-3 w-3 text-cyan-500 fill-current" />
-              <span>CARLA Lane Change</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setDriveMode("inspect");
-                setIsInteractive(true);
-              }}
-              className={`rounded-lg px-3 py-1 font-mono text-[11px] uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                driveMode === "inspect"
-                  ? "bg-white text-black font-extrabold shadow-sm"
-                  : "text-neutral-300 hover:text-white"
-              }`}
-            >
-              <Eye className="h-3 w-3 text-emerald-500" />
-              <span>Stationary Inspect</span>
-            </button>
-          </div>
-
-          {/* SENSOR VISUALIZATION DROPDOWN WITH SOLID DARK FROSTED GLASS BACKGROUND */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSensorDropdownOpen((prev) => !prev);
-              }}
-              className="flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-950/70 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider font-bold text-cyan-300 hover:bg-cyan-900/80 hover:border-cyan-400 transition-all shadow-sm"
-            >
-              <Radio className="h-3.5 w-3.5 text-cyan-400 animate-pulse" />
-              <span>Sensor: {sensorDescriptions[sensorMode].label}</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 text-cyan-400 transition-transform ${
-                  sensorDropdownOpen ? "rotate-180" : ""
-                }`}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <fieldset className="flex rounded-lg bg-raised p-1">
+          <legend className="sr-only">Sensor shown in the scene</legend>
+          {sensorOptions.map(({ mode, label }) => (
+            <label key={mode} className="cursor-pointer">
+              <input
+                type="radio"
+                name="sensor"
+                value={mode}
+                checked={sensorMode === mode}
+                onChange={() => setSensorMode(mode)}
+                className="peer sr-only"
               />
-            </button>
-
-            {/* Opaque Dark Frosted Glass Dropdown Menu */}
-            {sensorDropdownOpen && (
-              <div
-                className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-72 rounded-2xl border border-cyan-500/40 bg-[#0B0F19] p-2.5 shadow-[0_25px_60px_rgba(0,0,0,0.98)] backdrop-blur-3xl z-50 space-y-1.5"
-                style={{
-                  backgroundColor: "#0B0F19",
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="px-2.5 py-1 text-[10px] font-mono text-cyan-400 uppercase tracking-wider border-b border-white/10 font-bold mb-1 flex items-center justify-between">
-                  <span>Select Sensor Array</span>
-                  <span className="text-[9px] text-neutral-400 lowercase">click to switch</span>
-                </div>
-
-                {(["lidar", "radar", "fusion"] as SensorMode[]).map((mode) => {
-                  const meta = sensorDescriptions[mode];
-                  const Icon = meta.icon;
-                  const isActive = sensorMode === mode;
-
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => {
-                        setSensorMode(mode);
-                        setSensorDropdownOpen(false);
-                      }}
-                      className={`w-full flex items-start gap-2.5 rounded-xl p-2.5 text-left transition-all ${
-                        isActive
-                          ? "bg-cyan-950/60 border border-cyan-400/50 text-white shadow-inner"
-                          : "hover:bg-white/10 text-neutral-300 border border-transparent"
-                      }`}
-                    >
-                      <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${isActive ? "text-cyan-400" : "text-neutral-400"}`} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between text-xs font-bold text-white">
-                          <span>{meta.label}</span>
-                          {isActive && <Check className="h-3.5 w-3.5 text-cyan-400" />}
-                        </div>
-                        <p className="text-[10px] text-neutral-300 leading-tight mt-0.5">
-                          {meta.desc}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Scroll Protection & 3D Interactive Toggle Button */}
+              <span className="flex min-h-11 items-center rounded-md px-4 text-base font-semibold text-soft transition-colors duration-150 hover:text-ink peer-checked:bg-ink peer-checked:text-canvas peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lane">
+                {label}
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <button
           type="button"
-          onClick={() => setIsInteractive((prev) => !prev)}
-          className={`rounded-full px-4 py-1 font-mono text-[10px] tracking-wider transition-all border ${
-            isInteractive
-              ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
-              : "border-white/15 bg-black/85 text-neutral-300 hover:text-white hover:border-white/30"
-          }`}
+          aria-pressed={exploring}
+          onClick={() => setExploring((value) => !value)}
+          className="link min-h-11 text-base"
         >
-          {isInteractive
-            ? "✓ 3D Orbit & Zoom Active (Scroll zooms • Drag rotates • Click to Lock)"
-            : "🖱️ Click to Interact / Zoom in 3D (Page scroll protected)"}
+          {exploring ? "Stop exploring" : "Explore in 3D"}
         </button>
+        <p className="basis-full text-base text-mute" aria-live="polite">
+          {exploring ? "Drag to turn, scroll or pinch to zoom, Esc to stop." : `${active.note}.`}
+        </p>
       </div>
     </div>
   );
 };
 
-export default HeroGlassObject;
+export default DrivingScene;
