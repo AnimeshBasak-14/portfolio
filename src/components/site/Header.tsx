@@ -65,7 +65,7 @@ export const Header = () => {
         </button>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="shell border-t border-line pb-5 pt-2 md:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="shell max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line pb-5 pt-2 md:hidden">
           {[...links, { href: "/#contact", label: "Contact" }].map(({ href, label }) => (
             <Link
               key={href}
