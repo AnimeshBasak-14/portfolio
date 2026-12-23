@@ -39,3 +39,9 @@ export const personalData: PersonalInfo = {
   status: "Direct Ph.D. @ IIT Roorkee (Dept. of CSE) under Dr. Neetesh Kumar",
   youtubePlaylistUrl: "https://youtube.com/playlist?list=PLNy_bKEJyhIM&si=VP8HZBgkaJzIxzbY",
 };
+
+export const personalFacts = [
+  "I write poetry alongside articles about software and machine learning. I’ve published over 20 pieces on Medium.",
+  "I trained a neural network to predict IPL scores using the venue, teams, batter and bowler.",
+  "I volunteered with Hamari Pahchan, where I wrote campaign material and helped raise funds.",
+];

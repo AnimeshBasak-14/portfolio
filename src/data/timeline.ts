@@ -1,7 +1,8 @@
 export interface TimelineEvent {
-  year: string;
+  year?: string;
+  score?: string;
   role: string;
-  organization: string;
+  organization?: string;
   location?: string;
   description: string;
   technologies: string[];
@@ -10,8 +11,42 @@ export interface TimelineEvent {
   current?: boolean;
 }
 
-export const timelineData: TimelineEvent[] = [
-  {
+type SchoolStage = "school" | "higher" | "btech" | "phd";
+
+export const educationData: Record<SchoolStage, TimelineEvent> = {
+  school: {
+    role: "Secondary Education (Class X)",
+    score: "88.8%",
+    description: "During my school years, I volunteered with HelpAge India. From 2013 to 2017, I helped raise funds for older people in need.",
+    technologies: [],
+    type: "education",
+  },
+  higher: {
+    year: "Aug 2018 to May 2020",
+    role: "Senior Secondary Education (Class XII, Science)",
+    organization: "Kendriya Vidyalaya No. 2 Itanagar",
+    location: "Itanagar, Arunachal Pradesh",
+    score: "91.8%",
+    description: "I ranked first at my school in the CBSE Class XII board exams. That year, I was the only student there to score 90+ in Mathematics.",
+    technologies: ["Physics", "Chemistry", "Mathematics", "Computer Science"],
+    type: "education",
+  },
+  btech: {
+    year: "Oct 2021 to May 2025",
+    role: "Bachelor of Technology in Computer Science & Engineering",
+    organization: "National Institute of Technology Arunachal Pradesh (NITAP)",
+    location: "Itanagar, Arunachal Pradesh",
+    description: "Graduated with a CGPA of 8.19 / 10.",
+    technologies: [
+      "C / C++",
+      "Java",
+      "Python",
+      "Data Structures & Algorithms",
+      "DBMS",
+    ],
+    type: "education",
+  },
+  phd: {
     year: "July 2026 to Present",
     role: "Direct Ph.D. in Computer Science and Engineering",
     organization: "Indian Institute of Technology Roorkee (IIT Roorkee)",
@@ -28,6 +63,10 @@ export const timelineData: TimelineEvent[] = [
     type: "education",
     current: true,
   },
+};
+
+export const timelineData: TimelineEvent[] = [
+  educationData.phd,
   {
     year: "June 2025 to Jan 2026",
     role: "Graduate Engineer Trainee, QA team",
@@ -105,28 +144,7 @@ export const timelineData: TimelineEvent[] = [
     certificateUrl: "https://drive.google.com/file/d/1PSKcm_dN4U56aKE1h_Ee4OLiHiPeJyWA/view",
     type: "research",
   },
-  {
-    year: "Oct 2021 to May 2025",
-    role: "Bachelor of Technology in Computer Science & Engineering",
-    organization: "National Institute of Technology Arunachal Pradesh (NITAP)",
-    location: "Itanagar, Arunachal Pradesh",
-    description: "Graduated with a CGPA of 8.19 / 10.",
-    technologies: [
-      "C / C++",
-      "Java",
-      "Python",
-      "Data Structures & Algorithms",
-      "DBMS",
-    ],
-    type: "education",
-  },
-  {
-    year: "Aug 2018 to May 2020",
-    role: "Senior Secondary Education (Class 12, Science)",
-    organization: "Kendriya Vidyalaya No. 2 Itanagar",
-    location: "Itanagar, Arunachal Pradesh",
-    description: "91.8% in the CBSE board examination, ranked first in school.",
-    technologies: ["Physics", "Chemistry", "Mathematics", "Computer Science"],
-    type: "education",
-  },
+  educationData.btech,
+  educationData.higher,
+  educationData.school,
 ];

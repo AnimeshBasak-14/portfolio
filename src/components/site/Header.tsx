@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const links = [
-  { href: "/#research", label: "Research" },
-  { href: "/#projects", label: "Projects" },
-  { href: "/#writing", label: "Writing" },
-  { href: "/#experience", label: "Experience" },
+  { href: "/profile#research", label: "Research" },
+  { href: "/profile#projects", label: "Projects" },
+  { href: "/profile#writing", label: "Writing" },
+  { href: "/profile#experience", label: "Experience" },
 ];
 
 export const Header = () => {
@@ -48,7 +48,7 @@ export const Header = () => {
               {label}
             </Link>
           ))}
-          <Link href="/#contact" className="btn btn-solid ml-3 !min-h-11 text-base">
+          <Link href="/profile#contact" className="btn btn-solid ml-3 !min-h-11 text-base">
             Contact
           </Link>
         </nav>
@@ -66,7 +66,7 @@ export const Header = () => {
       </div>
       {open && (
         <nav id="mobile-nav" aria-label="Main" className="shell max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line pb-5 pt-2 md:hidden">
-          {[...links, { href: "/#contact", label: "Contact" }].map(({ href, label }) => (
+          {[...links, { href: "/profile#contact", label: "Contact" }].map(({ href, label }) => (
             <Link
               key={href}
               href={href}

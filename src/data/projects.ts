@@ -73,3 +73,11 @@ export const projectsData: Project[] = [
 ];
 
 export const getProject = (slug: string) => projectsData.find((project) => project.slug === slug);
+
+export const conformanceProject = {
+  title: "Low-Variance Projections for Robust Conformance Constraint Discovery in High-Dimensional Systems",
+  context: "Internship project · IIT Guwahati",
+  summary:
+    "I reproduced a method for spotting unusual records in a dataset. It looks for combinations of values that usually stay nearly constant, then flags records that break those patterns.",
+  codeUrl: "https://github.com/AnimeshBasak-14/ConformanceConstraintsReproducibility",
+};

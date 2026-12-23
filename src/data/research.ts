@@ -20,15 +20,6 @@ export const researchData: ResearchPaper[] = [
       "Tested on 48 scenarios, including emergency braking and tight merges",
     ],
   },
-  {
-    id: "conformance-constraint-discovery",
-    title: "Low-Variance Projections for Robust Conformance Constraint Discovery in High-Dimensional Systems",
-    status: "Under review",
-    plainSummary:
-      "Models fail quietly when live data stops looking like the data they were trained on. This work finds the constraints normal data obeys, so anything that breaks them can be caught before a model acts on it. Started at IIT Guwahati.",
-    findings: ["40% better detection of non-conforming data", "30% fewer false alarms"],
-    codeUrl: "https://github.com/AnimeshBasak-14/ConformanceConstraintsReproducibility",
-  },
 ];
 
 /** Average reward per episode over the CARLA lane-changing benchmark. */

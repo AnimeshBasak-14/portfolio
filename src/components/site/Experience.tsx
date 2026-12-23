@@ -23,13 +23,16 @@ export const Experience = () => (
         </div>
         <ol className="pl-14 sm:pl-20">
           {timelineData.map((entry) => (
-            <li key={`${entry.organization}-${entry.year}`} className="grid gap-x-12 gap-y-2 pb-12 last:pb-0 lg:grid-cols-12">
-              <p className="text-mute lg:col-span-3 lg:pt-0.5">{entry.year}</p>
+            <li key={`${entry.role}-${entry.year}`} className="grid gap-x-12 gap-y-2 pb-12 last:pb-0 lg:grid-cols-12">
+              <p className="text-mute lg:col-span-3 lg:pt-0.5">{entry.year ?? "School years"}</p>
               <div className="lg:col-span-9">
                 <h3 className="text-heading font-bold">{entry.role}</h3>
-                <p className="mt-1 text-soft">
-                  {entry.organization}, {entry.location}
-                </p>
+                {entry.organization && (
+                  <p className="mt-1 text-soft">
+                    {[entry.organization, entry.location].filter(Boolean).join(", ")}
+                  </p>
+                )}
+                {entry.score && <p className="mt-2 text-lg font-bold text-lane">{entry.score} overall</p>}
                 <p className="mt-3 max-w-measure text-soft">{entry.description}</p>
                 {entry.certificateUrl && (
                   <a

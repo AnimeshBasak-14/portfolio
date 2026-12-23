@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Overpass } from "next/font/google";
 import "./globals.css";
-import { Footer } from "@/components/site/Footer";
-import { Header } from "@/components/site/Header";
+
+import { SiteFrame } from "@/components/town/SiteFrame";
 import { JsonLd } from "@/components/site/JsonLd";
 import { personalData } from "@/data/personal";
 import { personJsonLd, siteUrl } from "@/lib/site";
@@ -44,11 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={overpass.variable}>
       <body className="font-sans antialiased">
         <JsonLd data={personJsonLd} />
-        <Header />
-        <main id="main" tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <Footer />
+        <SiteFrame>{children}</SiteFrame>
       </body>
     </html>
   );
