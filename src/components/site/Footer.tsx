@@ -4,6 +4,7 @@ import { personalData } from "@/data/personal";
 const profiles = [
   { href: personalData.github, label: "GitHub" },
   { href: personalData.linkedin, label: "LinkedIn" },
+  { href: personalData.x, label: "X" },
   { href: personalData.huggingface, label: "Hugging Face" },
   { href: personalData.medium, label: "Medium" },
 ];

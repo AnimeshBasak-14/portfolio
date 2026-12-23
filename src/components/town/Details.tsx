@@ -59,6 +59,7 @@ export function Details({
               <Linkedin size={18} />
               LinkedIn
             </External>
+            <External href={me.x}>X</External>
           </div>
           <h3>Beyond the lab</h3>
           <ul className="personal-facts">

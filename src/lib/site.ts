@@ -23,7 +23,7 @@ export const personJsonLd = {
   affiliation: { "@type": "CollegeOrUniversity", name: "Indian Institute of Technology Roorkee" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "National Institute of Technology Arunachal Pradesh" },
   knowsAbout: ["Reinforcement learning", "Autonomous driving", "Sensor fusion", "Uncertainty estimation"],
-  sameAs: [personalData.github, personalData.linkedin, personalData.huggingface, personalData.medium],
+  sameAs: [personalData.github, personalData.linkedin, personalData.x, personalData.huggingface, personalData.medium],
 };
 
 export const breadcrumbJsonLd = (trail: { name: string; path: string }[]) => ({

@@ -10,6 +10,7 @@ export interface PersonalInfo {
   bio: string[];
   huggingface: string;
   linkedin: string;
+  x: string;
   github: string;
   medium: string;
   location: string;
@@ -33,6 +34,7 @@ export const personalData: PersonalInfo = {
   ],
   huggingface: "https://huggingface.co/rohan700",
   linkedin: "https://linkedin.com/in/animeshbasak03/",
+  x: "https://x.com/Dystopian_03",
   github: "https://github.com/AnimeshBasak-14",
   medium: "https://medium.com/@basakanimesh16",
   location: "IIT Roorkee, Uttarakhand, India",
